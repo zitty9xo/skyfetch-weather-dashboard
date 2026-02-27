@@ -1,489 +1,181 @@
-// WeatherApp Constructor Function
-function WeatherApp(apiKey) {
-    // Store the API key
-    this.apiKey = apiKey;
-    
-    // Store the API URLs
-    this.apiUrl = 'https://api.openweathermap.org/data/2.5/weather';
+/**
+ * PART 3: WeatherApp Constructor Function
+ * Used to organize code into an Object-Oriented structure.
+ */
+function WeatherApp() {
+    // PART 1: Initial API Data
+    this.apiKey = "c1ad54a4fb4cd42dd6091e0afedae2df";
+    this.currentUrl = 'https://api.openweathermap.org/data/2.5/weather';
+    // PART 3: Forecast Endpoint
     this.forecastUrl = 'https://api.openweathermap.org/data/2.5/forecast';
-    
-    // Get references to DOM elements
-    this.searchBtn = document.getElementById('search-btn');
+
+    // PART 3: DOM References (stored once for performance)
     this.cityInput = document.getElementById('city-input');
-    this.weatherDisplay = document.getElementById('weather-display');
-    
-    // Initialize the app
+    this.searchBtn = document.getElementById('search-btn');
+    this.displayArea = document.getElementById('weather-display');
+
+    // PART 4: Recent Search DOM References
+    this.recentPills = document.getElementById('recent-pills');
+    this.recentContainer = document.getElementById('recent-searches-container');
+    this.clearBtn = document.getElementById('clear-history');
+
+    // PART 4: Initialize recentSearches from LocalStorage
+    this.recentSearches = JSON.parse(localStorage.getItem('recentSearches')) || [];
+
+    // Boot the app
     this.init();
 }
-// Create init method on prototype
-WeatherApp.prototype.init = function () {
-    // Add click event listener to search button
-    // Use .bind(this) to maintain context
-    this.searchBtn.addEventListener(
-        'click',
-        this.handleSearch.bind(this)
-    );
 
-    // Add keypress event listener to input
-    // Listen for Enter key
-    this.cityInput.addEventListener(
-        'keypress',
-        function (event) {
-            if (event.key === 'Enter') {
-                this.handleSearch();
-            }
-        }.bind(this)
-    );
-
-    // Display welcome message
-    this.showWelcome();
-};
-this.searchBtn.addEventListener('click', this.handleSearch.bind(this));
-// Create showWelcome method
-WeatherApp.prototype.showWelcome = function () {
-    // Create welcome HTML
-    const welcomeHTML = `
-        <div class="welcome-message">
-            <div class="welcome-icon">🌤️</div>
-            <h2>Welcome to WeatherApp</h2>
-            <p>
-                Enter a city name above and press <strong>Search</strong> or hit
-                <strong>Enter</strong> to see the current weather.
-            </p>
-        </div>
-    `;
-
-    // Display in weather display area
-    this.weatherDisplay.innerHTML = welcomeHTML;
-};
-// Create handleSearch method
-WeatherApp.prototype.handleSearch = function () {
-    // Get city from input
-    const city = this.cityInput.value.trim();
-
-    // Validate input
-    if (!city) {
-        this.showError('Please enter a city name.');
-        return;
-    }
-
-    if (city.length < 2) {
-        this.showError('City name must be at least 2 characters long.');
-        return;
-    }
-
-    // Call getWeather method
-    this.getWeather(city);
-
-    // Clear input (optional)
-    this.cityInput.value = '';
-};
-// Create getWeather method (async)
-WeatherApp.prototype.getWeather = async function (city) {
-    // Show loading state
-    this.showLoading();
-
-    // Disable search button
-    this.searchBtn.disabled = true;
-    this.searchBtn.textContent = 'Searching...';
-
-    // Build API URL
-    const url = `${this.apiUrl}?q=${encodeURIComponent(city)}&appid=${this.apiKey}&units=metric`;
-
-    try {
-        // Make API call
-        const response = await axios.get(url);
-
-        // Display weather data
-        this.displayWeather(response.data);
-
-    } catch (error) {
-        console.error('Error:', error);
-
-        // Handle API errors
-        if (error.response && error.response.status === 404) {
-            this.showError('City not found. Please check the spelling.');
-        } else {
-            this.showError('Something went wrong. Please try again later.');
-        }
-
-    } finally {
-        // Re-enable search button
-        this.searchBtn.disabled = false;
-        this.searchBtn.textContent = 'Search';
-    }
-};
-// Create displayWeather method
-WeatherApp.prototype.displayWeather = function (data) {
-    // Extract data from response
-    const cityName = data.name;
-    const temperature = Math.round(data.main.temp);
-    const description = data.weather[0].description;
-    const icon = data.weather[0].icon;
-    const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
-
-    // Create weather HTML
-    const weatherHTML = `
-        <div class="weather-info">
-            <h2 class="city-name">${cityName}</h2>
-            <img 
-                class="weather-icon"
-                src="${iconUrl}"
-                alt="${description}"
-            />
-            <div class="temperature">${temperature}°C</div>
-            <p class="description">${description}</p>
-        </div>
-    `;
-
-    // Display in weather display area
-    this.weatherDisplay.innerHTML = weatherHTML;
-
-    // Focus back on input for next search
-    this.cityInput.focus();
-};
-// Create showLoading method
-WeatherApp.prototype.showLoading = function () {
-    const loadingHTML = `
-        <div class="loading-container">
-            <div class="spinner"></div>
-            <p class="loading-text">Loading weather data...</p>
-        </div>
-    `;
-
-    // Display loading state
-    this.weatherDisplay.innerHTML = loadingHTML;
-};
-// Create showError method
-WeatherApp.prototype.showError = function (message) {
-    const errorHTML = `
-        <div class="error-message">
-            <div class="error-icon">⚠️</div>
-            <h3>Oops! Something went wrong</h3>
-            <p>${message}</p>
-        </div>
-    `;
+/**
+ * PART 3 & 4: Init Method
+ */
+WeatherApp.prototype.init = function() {
+    // PART 2: Click Event (Refactored in P3 with .bind to keep 'this' context)
+    this.searchBtn.addEventListener('click', this.handleSearch.bind(this));
     
-    // Display error
-    this.weatherDisplay.innerHTML = errorHTML;
-
-    // Focus back on input so user can try again
-    this.cityInput.focus();
-};
-// Create single instance of WeatherApp
-const app = new WeatherApp('4eae5bd23e83eae087b33b9a276308b8gi');
-// Create getForecast method (async)
-WeatherApp.prototype.getForecast = async function (city) {
-    // Build forecast API URL
-    const url = `${this.forecastUrl}?q=${encodeURIComponent(city)}&appid=${this.apiKey}&units=metric`;
-    
-    try {
-        // Fetch forecast data
-        const response = await axios.get(url);
-        
-        // Return the data
-        return response.data;
-        
-    } catch (error) {
-        console.error('Error fetching forecast:', error);
-        
-        // Throw error to be handled by caller
-        throw error;
-    }
-};
-// Modify getWeather method
-WeatherApp.prototype.getWeather = async function (city) {
-    this.showLoading();
-    this.searchBtn.disabled = true;
-    this.searchBtn.textContent = 'Searching...';
-
-    // Build current weather URL
-    const currentWeatherUrl = `${this.apiUrl}?q=${encodeURIComponent(city)}&appid=${this.apiKey}&units=metric`;
-
-    try {
-        // Fetch current weather and forecast in parallel
-        const [currentWeather, forecastData] = await Promise.all([
-            axios.get(currentWeatherUrl),
-            this.getForecast(city)
-        ]);
-
-        // Display current weather
-        this.displayWeather(currentWeather.data);
-
-        // Display forecast
-        this.displayForecast(forecastData);
-
-    } catch (error) {
-        console.error('Error:', error);
-
-        if (error.response && error.response.status === 404) {
-            this.showError('City not found. Please check spelling.');
-        } else {
-            this.showError('Something went wrong. Please try again.');
-        }
-
-    } finally {
-        this.searchBtn.disabled = false;
-        this.searchBtn.textContent = 'Search';
-    }
-};
-// Create processForecastData method
-WeatherApp.prototype.processForecastData = function (data) {
-    // Filter forecast list to get one entry per day at 12:00:00
-    const dailyForecasts = data.list.filter(function (item) {
-        // Each item has dt_txt like "2024-01-20 12:00:00"
-        return item.dt_txt.includes('12:00:00');
+    // PART 2 BONUS: Enter key support
+    this.cityInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') this.handleSearch();
     });
 
-    // Take only first 5 days
-    return dailyForecasts.slice(0, 5);
+    // PART 4: Clear History Event
+    this.clearBtn.addEventListener('click', this.clearHistory.bind(this));
+
+    // PART 4: UI Initialization
+    this.displayRecentSearches();
+    this.loadLastCity();
 };
-// Create displayForecast method
-WeatherApp.prototype.displayForecast = function (data) {
-    // Process the forecast data
-    const dailyForecasts = this.processForecastData(data);
 
-    // Create HTML for each forecast day
-    const forecastHTML = dailyForecasts
-        .map(function (day) {
-            // Extract data
-            const date = new Date(day.dt * 1000);
-            const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
-            const temp = Math.round(day.main.temp);
-            const description = day.weather[0].description;
-            const icon = day.weather[0].icon;
-            const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+/**
+ * PART 4: LocalStorage & Persistence Logic (NEW)
+ */
+WeatherApp.prototype.saveRecentSearch = function(city) {
+    const formattedCity = city.charAt(0).toUpperCase() + city.slice(1).toLowerCase();
+    
+    // Remove duplicates and add to front
+    this.recentSearches = this.recentSearches.filter(c => c !== formattedCity);
+    this.recentSearches.unshift(formattedCity);
+    
+    // Limit to 5 cities
+    if (this.recentSearches.length > 5) this.recentSearches.pop();
 
-            return `
-                <div class="forecast-card">
-                    <div class="forecast-day">${dayName}</div>
-                    <img
-                        class="forecast-icon"
-                        src="${iconUrl}"
-                        alt="${description}"
-                    />
-                    <div class="forecast-temp">${temp}°C</div>
-                    <div class="forecast-desc">${description}</div>
-                </div>
-            `;
-        })
-        .join('');
-
-    // Create forecast section HTML
-    const forecastSection = `
-        <div class="forecast-section">
-            <h3 class="forecast-title">5-Day Forecast</h3>
-            <div class="forecast-container">
-                ${forecastHTML}
-            </div>
-        </div>
-    `;
-
-    // Append to weather display (do not replace current weather)
-    this.weatherDisplay.innerHTML += forecastSection;
+    localStorage.setItem('recentSearches', JSON.stringify(this.recentSearches));
+    localStorage.setItem('lastCity', formattedCity);
+    this.displayRecentSearches();
 };
-// Your OpenWeatherMap API Key
-const API_KEY = '4eae5bd23e83eae087b33b9a276308b8gi';  // Replace with your actual API key
-const API_URL = 'https://api.openweathermap.org/data/2.5/weather';
 
-// Function to fetch weather data
-function getWeather(city) {
-    // Build the complete URL
-    const url = `${API_URL}?q=${city}&appid=${API_KEY}&units=metric`;
+WeatherApp.prototype.displayRecentSearches = function() {
+    if (this.recentSearches.length === 0) {
+        this.recentContainer.style.display = 'none';
+        return;
+    }
+    this.recentContainer.style.display = 'block';
+    this.recentPills.innerHTML = '';
     
-    // Make API call using Axios
-    axios.get(url)
-        .then(function(response) {
-            // Success! We got the data
-            console.log('Weather Data:', response.data);
-            displayWeather(response.data);
-        })
-        .catch(function(error) {
-            // Something went wrong
-            console.error('Error fetching weather:', error);
-            document.getElementById('weather-display').innerHTML = 
-                '<p class="loading">Could not fetch weather data. Please try again.</p>';
-        });
-}
+    this.recentSearches.forEach(city => {
+        const pill = document.createElement('button');
+        pill.className = 'city-pill';
+        pill.textContent = city;
+        pill.onclick = () => this.getWeatherData(city); // Quick search on click
+        this.recentPills.appendChild(pill);
+    });
+};
 
-// Function to display weather data
-function displayWeather(data) {
-    // Extract the data we need
-    const cityName = data.name;
-    const temperature = Math.round(data.main.temp);
-    const description = data.weather[0].description;
-    const icon = data.weather[0].icon;
-    const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+WeatherApp.prototype.loadLastCity = function() {
+    const lastCity = localStorage.getItem('lastCity');
+    if (lastCity) this.getWeatherData(lastCity);
+    else this.showWelcome();
+};
+
+WeatherApp.prototype.clearHistory = function() {
+    localStorage.clear();
+    this.recentSearches = [];
+    this.displayRecentSearches();
+    this.showWelcome();
+};
+
+/**
+ * PART 2 & 3: API Logic (Refactored to Async/Await & Promise.all)
+ */
+WeatherApp.prototype.getWeatherData = async function(city) {
+    this.showLoading();
     
-    // Create HTML to display
-    const weatherHTML = `
+    try {
+        // PART 3: Fetching Current AND Forecast simultaneously
+        const [current, forecast] = await Promise.all([
+            axios.get(`${this.currentUrl}?q=${city}&appid=${this.apiKey}&units=metric`),
+            axios.get(`${this.forecastUrl}?q=${city}&appid=${this.apiKey}&units=metric`)
+        ]);
+
+        this.displayArea.innerHTML = ''; // Clear display
+        this.displayCurrentWeather(current.data); // Render P1/P2 logic
+        this.displayForecast(forecast.data);    // Render P3 logic
+        this.saveRecentSearch(city);            // Trigger P4 logic
+
+    } catch (error) {
+        this.showError("City not found. Please try again.");
+    }
+};
+
+/**
+ * PART 1 & 2: Display Logic (Converted to Prototype in P3)
+ */
+WeatherApp.prototype.displayCurrentWeather = function(data) {
+    const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+    this.displayArea.innerHTML += `
         <div class="weather-info">
-            <h2 class="city-name">${cityName}</h2>
-            <img src="${iconUrl}" alt="${description}" class="weather-icon">
-            <div class="temperature">${temperature}°C</div>
-            <p class="description">${description}</p>
+            <h2 class="city-name">${data.name}</h2>
+            <img src="${icon}" class="weather-icon">
+            <div class="temperature">${Math.round(data.main.temp)}°C</div>
+            <p class="description">${data.weather[0].description}</p>
         </div>
+        <hr><h3 style="margin: 20px 0;">5-Day Forecast</h3>
     `;
+};
+
+/**
+ * PART 3: Forecast Logic
+ */
+WeatherApp.prototype.displayForecast = function(data) {
+    const grid = document.createElement('div');
+    grid.className = 'forecast-grid';
     
-    // Put it on the page
-    document.getElementById('weather-display').innerHTML = weatherHTML;
-}
+    // Filter to get one snapshot per day (at 12:00 PM)
+    const dailyData = data.list.filter(item => item.dt_txt.includes("12:00:00"));
 
-// Call the function when page loads
-getWeather('London');
-async function getWeather(city) {
-    const API_KEY = "4eae5bd23e83eae087b33b9a276308b8gi";
-    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`;
+    dailyData.forEach(day => {
+        const date = new Date(day.dt * 1000).toLocaleDateString('en-US', { weekday: 'short' });
+        grid.innerHTML += `
+            <div class="forecast-card">
+                <p><strong>${date}</strong></p>
+                <img src="https://openweathermap.org/img/wn/${day.weather[0].icon}.png">
+                <p>${Math.round(day.main.temp)}°C</p>
+            </div>
+        `;
+    });
+    this.displayArea.appendChild(grid);
+};
 
-    try {
-        const response = await axios.get(url);
+/**
+ * PART 2: UI States
+ */
+WeatherApp.prototype.handleSearch = function() {
+    const city = this.cityInput.value.trim();
+    if (city) this.getWeatherData(city);
+    this.cityInput.value = '';
+};
 
-        // Debugging
-        console.log("Weather API response:", response);
+WeatherApp.prototype.showWelcome = function() {
+    this.displayArea.innerHTML = `<p>Search for a city to see weather updates!</p>`;
+};
 
-        // Pass data to UI handler
-        displayWeather(response.data);
+WeatherApp.prototype.showLoading = function() {
+    this.displayArea.innerHTML = `<div class="spinner"></div><p>Searching...</p>`;
+};
 
-    } catch (error) {
-        console.error("Error fetching weather data:", error);
+WeatherApp.prototype.showError = function(msg) {
+    this.displayArea.innerHTML = `<div class="error-message">⚠️ ${msg}</div>`;
+};
 
-        // Handle error UI
-        showError("City not found. Please try again.");
-    }
-}
-// Get references to HTML elements
-const searchBtn = document.getElementById("search-btn");
-const cityInput = document.getElementById("city-input");
-
-// Function to handle search logic
-function handleSearch() {
-    const city = cityInput.value.trim();
-
-    // Validate input
-    if (city === "") {
-        showError("Please enter a city name.");
-        return;
-    }
-
-    // Clear previous errors (optional)
-    document.getElementById("weather-display").innerHTML = "";
-
-    // Call API function
-    getWeather(city);
-}
-
-// Click event listener
-searchBtn.addEventListener("click", handleSearch);
-
-// Enter key support
-cityInput.addEventListener("keypress", function (event) {
-    if (event.key === "Enter") {
-        handleSearch();
-    }
-});
-// getWeather('London'); // ❌ removed default call
-
-// Show welcome message instead
-const weatherDisplay = document.getElementById("weather-display");
-
-weatherDisplay.innerHTML = `
-    <div class="welcome-message">
-        🌤️ <strong>Welcome!</strong><br>
-        Enter a city name above to check the current weather.
-    </div>
-`;
-async function getWeather(city) {
-    // Show loading at the start
-    showLoading();
-
-    const url = `${API_URL}?q=${city}&appid=${API_KEY}&units=metric`;
-
-    try {
-        const response = await axios.get(url);
-
-        // Loading UI will be replaced by weather data
-        displayWeather(response.data);
-
-    } catch (error) {
-        console.error("Error:", error);
-
-        if (error.response) {
-            // API responded with an error
-            if (error.response.status === 404) {
-                showError("City not found. Please check the spelling.");
-            } else {
-                showError("Something went wrong. Please try again later.");
-            }
-        } else {
-            // Network or other error
-            showError("Network error. Please check your internet connection.");
-        }
-    }
-}
-// In your event listener or shared handler
-function handleSearch() {
-    const city = cityInput.value;
-
-    // 1 & 2: Empty or only spaces
-    if (!city || city.trim() === "") {
-        showError("Please enter a city name.");
-        return;
-    }
-
-    // 3: Minimum length check
-    if (city.trim().length < 2) {
-        showError("City name must be at least 2 characters.");
-        return;
-    }
-
-    // Input is valid
-    getWeather(city.trim());
-}
-
-// Click event
-searchBtn.addEventListener("click", handleSearch);
-
-// Enter key support
-cityInput.addEventListener("keypress", function (event) {
-    if (event.key === "Enter") {
-        handleSearch();
-    }
-});
-async function getWeather(city) {
-    showLoading();
-
-    // Disable search button while loading
-    searchBtn.disabled = true;
-    searchBtn.textContent = "Searching...";
-
-    try {
-        const response = await axios.get(url);
-        displayWeather(response.data);
-
-    } catch (error) {
-        showError("Unable to fetch weather data. Please try again.");
-
-    } finally {
-        // Re-enable search button
-        searchBtn.disabled = false;
-        searchBtn.textContent = "Search";
-    }
-}
-function displayWeather(data) {
-    const weatherDisplay = document.getElementById("weather-display");
-
-    // Example existing weather rendering
-    weatherDisplay.innerHTML = `
-        <div class="weather-card">
-            <h2>${data.name}</h2>
-            <p>🌡️ ${data.main.temp}°C</p>
-            <p>☁️ ${data.weather[0].description}</p>
-        </div>
-    `;
-
-    // Focus back on input for quick next search
-    cityInput.focus();
-
-    // Optional: select existing text for easy overwrite
-    cityInput.select();
-}
+// INITIALIZE THE APP
+const app = new WeatherApp();

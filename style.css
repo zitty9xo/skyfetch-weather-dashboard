@@ -192,3 +192,99 @@ h1 {
     color: #555;
     font-size: 1.1rem;
 }
+/* Style forecast section */
+.forecast-section {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 2px solid #eee;
+}
+
+/* Style forecast title */
+.forecast-title {
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 20px;
+    text-align: center;
+}
+/* Forecast grid container */
+.forecast-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+}
+
+/* Individual forecast card */
+.forecast-card {
+    background: linear-gradient(135deg, #fdfdfd, #f1f5f9);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Hover effect */
+.forecast-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+}
+/* Day name (e.g. Mon, Tue) */
+.forecast-day {
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+/* Forecast temperature */
+.forecast-temp {
+    font-size: 1.8rem;
+    color: #667eea;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+/* Forecast description */
+.forecast-desc {
+    font-size: 0.9rem;
+    color: #666;
+    text-transform: capitalize;
+}
+
+/* Forecast weather icon */
+.forecast-icon {
+    width: 60px;
+    height: 60px;
+}
+/* Mobile Styles */
+@media (max-width: 768px) {
+
+    /* Adjust forecast grid for mobile */
+    .forecast-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    /* Adjust card padding */
+    .forecast-card {
+        padding: 15px;
+    }
+
+    /* Adjust font sizes */
+    .forecast-day {
+        font-size: 1rem;
+    }
+
+    .forecast-temp {
+        font-size: 1.5rem;
+    }
+
+    .forecast-desc {
+        font-size: 0.85rem;
+    }
+
+    .forecast-icon {
+        width: 50px;
+        height: 50px;
+    }
+}
